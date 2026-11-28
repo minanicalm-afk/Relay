@@ -1,4 +1,4 @@
-export const submissionTypes = ["CONTACT", "PICKUP", "DONATION", "PARTNERSHIP", "SELL"] as const;
+export const submissionTypes = ["CONTACT", "PICKUP", "DONATION", "PARTNERSHIP", "SELL", "EVENT"] as const;
 export const submissionStatuses = ["NEW", "IN_PROGRESS", "SCHEDULED", "COMPLETED", "CANCELLED", "ARCHIVED"] as const;
 export const deviceStatuses = ["RECEIVED", "DIAGNOSING", "REPAIRING", "REFURBISHED", "DONATED", "RECYCLED", "SOLD", "DISPOSED"] as const;
 export const adminRoles = ["SUPER_ADMIN", "ADMIN", "STAFF", "VIEWER"] as const;

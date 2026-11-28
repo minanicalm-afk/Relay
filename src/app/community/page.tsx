@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowRight, HeartHandshake, Recycle, Sprout } from "lucide-react";
+import { ArrowRight, CalendarDays, HeartHandshake, MapPin, Recycle, Sprout } from "lucide-react";
+import { EventRegister } from "@/components/community/EventRegister";
 import { communityActivities, impactStats } from "@/lib/data";
 import { PageHero } from "@/components/shared/PageHero";
 import { CTASection } from "@/components/shared/CTASection";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+
+const [upcomingActivity, ...pastActivities] = communityActivities;
 
 export const metadata: Metadata = {
   title: "Community Impact",
   description:
-    "Tree planting, recycling drives, charity marathons and support for orphanages and needy families — the community impact work of Novacycle and its partners.",
+    "Community rides, tree planting, school device handovers, clean-ups, digital skills and support for families — the community impact work of Novacycle and its partners.",
 };
 
 export default function CommunityPage() {
@@ -37,31 +39,82 @@ export default function CommunityPage() {
           <SectionHeading
             eyebrow="What we do together"
             title="Activities that change lives and landscapes."
-            description="Every activity is designed to leave a lasting, measurable mark on the people and places we serve."
+            description="One gathering is coming up. The others are activities we have already carried out with our communities."
           />
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {communityActivities.map((activity, index) => (
-              <Reveal key={activity.title} delay={index * 0.06}>
-                <article className="group grid h-full overflow-hidden rounded-4xl border border-forest-100 bg-white shadow-card transition hover:shadow-lift sm:grid-cols-[0.9fr_1.1fr]">
-                  <div className="relative min-h-56 overflow-hidden bg-forest-100">
+
+          <div className="mt-12">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-500">Upcoming event</p>
+            <article className="mt-4 overflow-hidden rounded-4xl border border-forest-100 bg-white shadow-card">
+              <div className="relative aspect-[16/8] min-h-64 bg-forest-100">
+                <Image
+                  src={upcomingActivity.image}
+                  alt={upcomingActivity.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 1100px"
+                  className="object-cover object-[center_72%]"
+                />
+                <span className="absolute left-5 top-5 rounded-full bg-lime-400 px-3 py-1 text-xs font-bold text-forest-950">
+                  Upcoming
+                </span>
+              </div>
+              <div className="p-6 sm:p-8">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-forest-800">
+                  <p className="inline-flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 text-forest-600" />
+                    {upcomingActivity.date}
+                  </p>
+                  <p className="inline-flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-forest-600" />
+                    {upcomingActivity.location}
+                  </p>
+                </div>
+                <h2 className="mt-4 text-2xl font-semibold text-forest-950">{upcomingActivity.title}</h2>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-forest-900/80 sm:text-base">
+                  {upcomingActivity.description}
+                </p>
+                <EventRegister
+                  event={{
+                    title: upcomingActivity.title,
+                    date: upcomingActivity.date,
+                    location: upcomingActivity.location,
+                  }}
+                />
+              </div>
+            </article>
+          </div>
+
+          <div className="mt-14">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-500">Past activities</p>
+            <div className="mt-4 grid gap-5 md:grid-cols-3">
+              {pastActivities.map((activity) => (
+                <article key={activity.title} className="overflow-hidden rounded-3xl border border-forest-100 bg-white shadow-card">
+                  <div className="relative aspect-[4/3] bg-forest-100">
                     <Image
                       src={activity.image}
                       alt={activity.title}
                       fill
-                      sizes="(max-width: 640px) 100vw, 50vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
                     />
                   </div>
-                  <div className="p-7 sm:p-8">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-forest-100 text-forest-700">
-                      <Icon name={activity.icon} className="h-5 w-5" />
-                    </span>
-                    <h2 className="mt-5 text-xl font-semibold text-forest-950">{activity.title}</h2>
-                    <p className="mt-3 text-sm leading-relaxed text-forest-900/80">{activity.description}</p>
+                  <div className="p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-forest-500">Past</p>
+                    <h2 className="mt-2 text-lg font-semibold text-forest-950">{activity.title}</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-forest-900/75">{activity.description}</p>
+                    <div className="mt-4 grid grid-cols-1 gap-2 border-t border-forest-100 pt-4">
+                      <p className="flex items-start gap-2 text-xs font-semibold text-forest-800">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" />
+                        <span>{activity.location}</span>
+                      </p>
+                      <p className="flex items-start gap-2 text-xs font-semibold text-forest-800">
+                        <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" />
+                        <span>{activity.date}</span>
+                      </p>
+                    </div>
                   </div>
                 </article>
-              </Reveal>
-            ))}
+              ))}
+            </div>
           </div>
         </Container>
       </section>

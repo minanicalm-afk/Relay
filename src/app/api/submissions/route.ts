@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
+import { sendSubmissionEmails } from "@/lib/form-mail";
 import { isDemoMode, prisma } from "@/lib/prisma";
 
 const deviceSchema = z.object({
@@ -21,7 +22,7 @@ const deviceSchema = z.object({
 });
 
 const submissionSchema = z.object({
-  type: z.enum(["CONTACT", "PICKUP", "DONATION", "PARTNERSHIP", "SELL"]),
+  type: z.enum(["CONTACT", "PICKUP", "DONATION", "PARTNERSHIP", "SELL", "EVENT"]),
   name: z.string().min(1),
   email: z.string().email().optional().or(z.literal("")),
   phone: z.string().optional(),
@@ -79,6 +80,32 @@ export async function POST(request: Request) {
     },
     select: { id: true, publicToken: true },
   });
+
+  try {
+    await sendSubmissionEmails({
+      type: data.type,
+      name: data.name.trim(),
+      email,
+      phone: data.phone?.trim() || null,
+      location: data.location?.trim() || null,
+      message: data.message?.trim() || null,
+      details: data.details ?? null,
+      device: data.device
+        ? {
+            deviceType: data.device.deviceType,
+            brand: data.device.brand,
+            model: data.device.model,
+            age: data.device.age,
+            condition: data.device.condition,
+            description: data.device.description,
+            offerAmount: data.device.offerAmount,
+            reference: data.device.reference,
+          }
+        : null,
+    });
+  } catch (error) {
+    console.error("Form email failed:", error);
+  }
 
   return NextResponse.json(
     { ok: true, id: submission.id, token: submission.publicToken, demo: isDemoMode },

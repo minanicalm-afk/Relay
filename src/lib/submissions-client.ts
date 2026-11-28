@@ -1,4 +1,4 @@
-export type PublicSubmissionType = "CONTACT" | "PICKUP" | "DONATION" | "PARTNERSHIP" | "SELL";
+export type PublicSubmissionType = "CONTACT" | "PICKUP" | "DONATION" | "PARTNERSHIP" | "SELL" | "EVENT";
 export type PublicSubmissionStatus = "IN_PROGRESS" | "CANCELLED";
 
 export type DevicePayload = {

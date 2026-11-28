@@ -66,7 +66,7 @@ export default async function SubmissionsPage({ searchParams }: Props) {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-500">Inbox</p>
           <h1 className="mt-2 font-display text-3xl font-bold text-forest-950 sm:text-4xl">Submissions</h1>
           <p className="mt-2 text-sm text-forest-900/75">
-            Contact, pickup, donation, partnership and buyback enquiries in one place.
+            Contact, pickup, donation, partnership, buyback and event registrations in one place.
           </p>
         </div>
         <p className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest-800 shadow-card">

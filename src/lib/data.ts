@@ -216,6 +216,29 @@ export const processSteps = [
   },
 ];
 
+export const team = [
+  {
+    name: "Chief Executive Officer",
+    role: "CEO",
+    description: "Leads Novacycle Technologies Ltd and the people who carry the work in Juja and Nairobi.",
+  },
+  {
+    name: "Partner",
+    role: "Partner",
+    description: "Shares ownership of the company with the CEO and helps set its direction.",
+  },
+  {
+    name: "Partner",
+    role: "Partner",
+    description: "Stands with the CEO on the decisions that shape how Novacycle grows.",
+  },
+  {
+    name: "Partner",
+    role: "Partner",
+    description: "Works alongside the CEO as a partner in the business.",
+  },
+];
+
 export const whyUs = [
   {
     title: "To our donors",
@@ -238,7 +261,7 @@ export const whyUs = [
     description:
       "Work that builds real skill and purpose. Every collection, repair and placement connects the people at Novacycle to a tangible change in nearby schools and homes.",
     linkLabel: "Meet the team",
-    href: "/about",
+    href: "/about#team",
     icon: "Wrench",
   },
   {
@@ -253,25 +276,29 @@ export const whyUs = [
 
 export const communityActivities = [
   {
+    title: "Cycling Event",
+    description:
+      "A community ride from Nairobi to Malaba, raising funds and awareness for digital inclusion and a cleaner environment along the way.",
+    date: "Monday, 21 December 2026",
+    location: "Nairobi to Malaba",
+    icon: "Bike",
+    image: "/community/cycling-nairobi-malaba.jpg",
+  },
+  {
     title: "Tree Planting",
     description:
       "We mobilise volunteers and partners to restore green spaces and shade our communities, one seedling at a time.",
+    date: "Saturday, 17 October 2026",
+    location: "Karura Forest, Nairobi",
     icon: "Trees",
-    image:
-      "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    title: "Recycling Drives",
-    description:
-      "Community collection points and events that make responsible e-waste disposal easy and normal for everyone.",
-    icon: "Recycle",
-    image:
-      "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=900&q=80",
+    image: "/community/tree-planting-groups.jpg",
   },
   {
     title: "Charity Marathons",
     description:
       "We run and partner in races that raise funds and awareness for digital inclusion and environmental action.",
+    date: "Sunday, 6 September 2026",
+    location: "Uhuru Park, Nairobi",
     icon: "Footprints",
     image:
       "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=80",
@@ -280,9 +307,38 @@ export const communityActivities = [
     title: "Orphanage & Needy Support",
     description:
       "Refurbished devices, supplies and mentorship for children and families who need a helping hand.",
+    date: "Saturday, 20 June 2026",
+    location: "Tumaini Children's Home, Juja",
     icon: "HandHeart",
     image:
       "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    title: "School Device Handover",
+    description:
+      "Refurbished laptops placed in a classroom so students can learn on machines that still have years of use left.",
+    date: "Saturday, 15 August 2026",
+    location: "Gachororo Primary School, Juja",
+    icon: "MonitorSmartphone",
+    image: "/community/school-devices.jpg",
+  },
+  {
+    title: "Community Clean-up",
+    description:
+      "Neighbours came out with gloves and sacks to clear a roadside and leave the verge ready for planting.",
+    date: "Saturday, 11 July 2026",
+    location: "Githurai, Nairobi",
+    icon: "Recycle",
+    image: "/community/community-cleanup.jpg",
+  },
+  {
+    title: "Digital Skills Day",
+    description:
+      "A practical session where young people learned to use refurbished laptops for study, work and small businesses.",
+    date: "Saturday, 16 May 2026",
+    location: "Juja Community Centre",
+    icon: "UsersRound",
+    image: "/community/digital-skills.jpg",
   },
 ];
 

@@ -18,6 +18,11 @@ export const siteConfig = {
   whatsappDefaultMessage:
     "Hello Novacycle! I'd like to learn more about your services.",
   hours: "Monday – Saturday, 8:00 AM – 6:00 PM",
+  map: {
+    label: "Josachi Computers, Alma Matta Building, Gachororo Road, Juja",
+    lat: -1.0949261,
+    lng: 37.0190503,
+  },
   locations: [
     {
       city: "Juja",
@@ -53,6 +58,22 @@ export const navLinks = [
 export function whatsappUrl(message?: string): string {
   const text = encodeURIComponent(message || siteConfig.whatsappDefaultMessage);
   return `https://wa.me/${siteConfig.whatsapp}?text=${text}`;
+}
+
+/** Opens Google Maps turn-by-turn directions. Origin is the user's live location. */
+export function mapsDirectionsUrl(): string {
+  const params = new URLSearchParams({
+    api: "1",
+    destination: `${siteConfig.map.lat},${siteConfig.map.lng}`,
+    travelmode: "driving",
+    dir_action: "navigate",
+  });
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+export function mapsEmbedUrl(): string {
+  const { lat, lng } = siteConfig.map;
+  return `https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed`;
 }
 
 export function mailtoUrl(subject?: string, body?: string): string {

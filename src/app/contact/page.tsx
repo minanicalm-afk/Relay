@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { mailtoUrl, siteConfig, whatsappUrl } from "@/lib/config";
+import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { mailtoUrl, mapsDirectionsUrl, mapsEmbedUrl, siteConfig, whatsappUrl } from "@/lib/config";
 import { PageHero } from "@/components/shared/PageHero";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Container } from "@/components/ui/Container";
@@ -43,6 +43,17 @@ export default function ContactPage() {
                     <h3 className="font-semibold text-forest-950">{location.city} — {location.region}</h3>
                     <p className="mt-1 text-sm text-forest-900/70">{location.address}</p>
                     <p className="mt-1 text-xs text-forest-900/80">{location.details}</p>
+                    {location.city === "Juja" && (
+                      <a
+                        href={mapsDirectionsUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-forest-700 hover:text-forest-900"
+                      >
+                        <Navigation className="h-3.5 w-3.5" />
+                        Get directions
+                      </a>
+                    )}
                   </div>
                 </div>
               ))}
@@ -105,22 +116,31 @@ export default function ContactPage() {
                 </p>
               </div>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=-1.0949261,37.0190503"
+                href={mapsDirectionsUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-forest-700 hover:text-forest-900"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-forest-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-forest-900"
               >
-                <MapPin className="h-4 w-4" />
-                Open in Google Maps
+                <Navigation className="h-4 w-4" />
+                Get directions
               </a>
             </div>
-            <iframe
-              title="Map of the Novacycle Juja collection point at Josachi Computers, Alma Matta Building, Gachororo Road"
-              src="https://maps.google.com/maps?q=-1.0949261,37.0190503&z=17&output=embed"
-              className="h-[24rem] w-full border-0 sm:h-[28rem]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            <div className="relative">
+              <iframe
+                title="Map of the Novacycle Juja collection point at Josachi Computers, Alma Matta Building, Gachororo Road"
+                src={mapsEmbedUrl()}
+                className="h-[24rem] w-full border-0 sm:h-[28rem]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a
+                href={mapsDirectionsUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get directions to the Juja collection center"
+                className="absolute left-1/2 top-1/2 z-10 h-14 w-11 -translate-x-1/2 -translate-y-full"
+              />
+            </div>
           </div>
         </Container>
       </section>

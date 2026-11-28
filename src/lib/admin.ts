@@ -6,6 +6,7 @@ export const submissionTypeLabels: Record<SubmissionType, string> = {
   DONATION: "Donation",
   PARTNERSHIP: "Partnership",
   SELL: "Sell / buyback",
+  EVENT: "Event registration",
 };
 
 export const submissionStatusLabels: Record<SubmissionStatus, string> = {

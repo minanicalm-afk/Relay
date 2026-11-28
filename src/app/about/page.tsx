@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowRight, Compass, Eye, Leaf, MapPin } from "lucide-react";
-import { values } from "@/lib/data";
+import { ArrowRight, Compass, Eye, Leaf, MapPin, UserRound } from "lucide-react";
+import { team, values } from "@/lib/data";
 import { siteConfig } from "@/lib/config";
 import { PageHero } from "@/components/shared/PageHero";
 import { CTASection } from "@/components/shared/CTASection";
@@ -111,6 +111,30 @@ export default function AboutPage() {
                   <p className="mt-2 text-sm leading-relaxed text-forest-900/75">{value.description}</p>
                 </div>
               </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section id="team" className="scroll-mt-24 bg-white py-20 lg:py-28">
+        <Container>
+          <SectionHeading
+            eyebrow="The team"
+            title="The CEO and the partners."
+            description="Novacycle is led by its chief executive, with partners beside them."
+            align="center"
+          />
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {team.map((member, index) => (
+              <article
+                key={`${member.role}-${index}`}
+                className="group rounded-3xl border border-forest-100 bg-cream p-6 text-center shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+              >
+                <div className="mx-auto grid h-44 w-44 place-items-center overflow-hidden rounded-full bg-forest-800 transition duration-500 ease-out group-hover:scale-125">
+                  <UserRound className="h-24 w-24 text-lime-300" />
+                </div>
+                <h2 className="mt-6 text-lg font-semibold text-forest-950">{member.name}</h2>
+              </article>
             ))}
           </div>
         </Container>

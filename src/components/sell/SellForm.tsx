@@ -51,6 +51,7 @@ export function SellForm() {
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<File | null>(null);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [offer, setOffer] = useState<OfferResult | null>(null);
@@ -143,6 +144,7 @@ export function SellForm() {
       const saved = await saveSubmission({
         type: "SELL",
         name: name.trim() || "Seller via website",
+        email: email.trim() || undefined,
         message: description.trim(),
         details: {
           reference: nextReference,
@@ -232,6 +234,7 @@ export function SellForm() {
     setPhotoPreviews([]);
     setReceipt(null);
     setName("");
+    setEmail("");
     setConfirmed(false);
     setErrors({});
     setOffer(null);
@@ -577,15 +580,28 @@ export function SellForm() {
               </div>
             </div>
 
-            <div className="mt-6">
-              <label className="field-label" htmlFor="seller-name">Your name (optional)</label>
-              <input
-                id="seller-name"
-                className="field-input"
-                placeholder="So we know who to greet on WhatsApp"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="field-label" htmlFor="seller-name">Your name (optional)</label>
+                <input
+                  id="seller-name"
+                  className="field-input"
+                  placeholder="So we know who to greet"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="seller-email">Email (optional)</label>
+                <input
+                  id="seller-email"
+                  type="email"
+                  className="field-input"
+                  placeholder="We send a copy of this form here"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
             </div>
 
             <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-forest-100 bg-forest-50/50 p-4">
