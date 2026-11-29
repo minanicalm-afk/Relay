@@ -216,26 +216,44 @@ export const processSteps = [
   },
 ];
 
-export const team = [
+export const leadership = [
   {
-    name: "Chief Executive Officer",
-    role: "CEO",
-    description: "Leads Novacycle Technologies Ltd and the people who carry the work in Juja and Nairobi.",
+    name: "Joachi Otachi",
+    initials: "JO",
+    role: "Chief Executive Officer",
+    description:
+      "Leads Novacycle Technologies Ltd and sets the direction for e-waste management, digital inclusion and the work across Juja and Nairobi.",
   },
   {
-    name: "Partner",
-    role: "Partner",
-    description: "Shares ownership of the company with the CEO and helps set its direction.",
+    name: "Smollo",
+    initials: "SM",
+    role: "Co-Founder",
+    description:
+      "Co-founded Novacycle and works with the chief executive on the direction of the company and the communities it serves.",
   },
   {
-    name: "Partner",
+    name: "Evans",
+    initials: "EV",
+    role: "Operations Manager",
+    description:
+      "Runs day-to-day operations, from collections and recycling to IT upgrades for homes, schools and businesses.",
+  },
+];
+
+export const partners = [
+  {
+    name: "Peter Rague",
+    initials: "PR",
     role: "Partner",
-    description: "Stands with the CEO on the decisions that shape how Novacycle grows.",
+    description:
+      "Looks after donations and repair, so working devices are restored and passed on to people who need them.",
   },
   {
-    name: "Partner",
+    name: "Calm Minani",
+    initials: "CM",
     role: "Partner",
-    description: "Works alongside the CEO as a partner in the business.",
+    description:
+      "Looks after community partnerships and electronics buyback, connecting organisations and households that want to pass technology on.",
   },
 ];
 

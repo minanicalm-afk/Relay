@@ -19,6 +19,7 @@ const globalForDemo = globalThis as unknown as {
     devices: Row[];
     devicePrices: Row[];
     users: Row[];
+    teamMembers: Row[];
   };
 };
 
@@ -27,6 +28,7 @@ const demoStore = globalForDemo.techgiveDemoStore ?? {
   submissions: [],
   devices: [],
   devicePrices: [],
+  teamMembers: [],
   users: [
     {
       id: "demo-admin",
@@ -55,6 +57,7 @@ if (keptAdmin) {
 
 // Older in-memory stores created before the price catalog existed need this field.
 demoStore.devicePrices ??= [];
+demoStore.teamMembers ??= [];
 
 /** Starter catalog so the sell flow has computer prices before anything is added by hand. */
 if (demoStore.devicePrices.length === 0) {
@@ -322,6 +325,56 @@ const demoPrisma = {
       const row = demoStore.devices.find((item) => item.id === args.where?.id);
       if (!row) throw new Error("Device not found");
       return demoUpdate(row, args.data as Row);
+    },
+  },
+
+  teamMember: {
+    count: async (args: Row = {}) => demoStore.teamMembers.filter((row) => matches(args.where, row)).length,
+    findMany: async (args: Row = {}) => {
+      const rows = demoStore.teamMembers.filter((row) => matches(args.where, row));
+      rows.sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0) || String(a.name).localeCompare(String(b.name)));
+      return rows.map((row) => shapeFields(row, args.select));
+    },
+    findFirst: async (args: Row = {}) => {
+      const rows = demoStore.teamMembers.filter((row) => matches(args.where, row));
+      rows.sort((a, b) => Number(b.sortOrder ?? 0) - Number(a.sortOrder ?? 0));
+      return rows[0] ? shapeFields(rows[0], args.select) : null;
+    },
+    create: async (args: Row) => {
+      const record: Row = {
+        ...(args.data as Row),
+        id: id("team"),
+        imageUrl: (args.data as Row).imageUrl ?? null,
+        sortOrder: (args.data as Row).sortOrder ?? 0,
+        createdAt: now(),
+        updatedAt: now(),
+      };
+      const duplicate = demoStore.teamMembers.some(
+        (row) => row.name === record.name && row.group === record.group,
+      );
+      if (duplicate) {
+        const error = new Error("Unique constraint failed");
+        (error as Row).code = "P2002";
+        throw error;
+      }
+      demoStore.teamMembers.push(record);
+      return shapeFields(record, args.select);
+    },
+    update: async (args: Row) => {
+      const row = demoStore.teamMembers.find((item) => item.id === args.where?.id);
+      if (!row) throw new Error("Team member not found");
+      const next = { ...row, ...(args.data as Row) };
+      const duplicate = demoStore.teamMembers.some(
+        (item) => item.id !== row.id && item.name === next.name && item.group === next.group,
+      );
+      if (duplicate) throw new Error("Unique constraint failed");
+      return demoUpdate(row, args.data as Row);
+    },
+    delete: async (args: Row) => {
+      const index = demoStore.teamMembers.findIndex((item) => item.id === args.where?.id);
+      if (index < 0) throw new Error("Team member not found");
+      const [removed] = demoStore.teamMembers.splice(index, 1);
+      return shapeFields(removed, args.select);
     },
   },
 

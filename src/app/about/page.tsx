@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowRight, Compass, Eye, Leaf, MapPin, UserRound } from "lucide-react";
-import { team, values } from "@/lib/data";
+import { ArrowRight, Compass, Eye, Leaf, MapPin } from "lucide-react";
+import { values } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
+import { ensureTeamMembers, initialsFromName } from "@/lib/team";
 import { siteConfig } from "@/lib/config";
 import { PageHero } from "@/components/shared/PageHero";
 import { CTASection } from "@/components/shared/CTASection";
@@ -9,7 +11,50 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
+
+function TeamCard({
+  member,
+  hidden = false,
+  compact = false,
+}: {
+  member: { name: string; initials: string; role: string; description: string; imageUrl?: string | null };
+  hidden?: boolean;
+  compact?: boolean;
+}) {
+  return (
+    <article
+      aria-hidden={hidden}
+      className={
+        compact
+          ? "w-[18.5rem] max-w-full shrink-0 rounded-3xl border border-white/10 bg-forest-900 px-6 py-8 text-center shadow-lift"
+          : "w-[22rem] max-w-full shrink-0 rounded-[1.75rem] border border-white/10 bg-forest-900 px-8 py-10 text-center shadow-lift"
+      }
+    >
+      <div
+        className={
+          compact
+            ? "relative mx-auto h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-lime-300 to-forest-400 text-xl font-bold text-forest-950 transition duration-500 hover:scale-110"
+            : "relative mx-auto h-28 w-28 overflow-hidden rounded-full bg-gradient-to-br from-lime-300 to-forest-400 text-2xl font-bold text-forest-950 transition duration-500 hover:scale-110"
+        }
+      >
+        {member.imageUrl ? (
+          <Image src={member.imageUrl} alt="" fill className="object-cover" sizes={compact ? "80px" : "112px"} />
+        ) : (
+          <span className="grid h-full w-full place-items-center">{member.initials}</span>
+        )}
+      </div>
+      <h2 className={compact ? "mt-5 font-display text-xl font-bold text-white" : "mt-6 font-display text-2xl font-bold text-white"}>
+        {member.name}
+      </h2>
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase leading-relaxed tracking-[0.14em] text-lime-400">
+        <Icon name="Lightbulb" className="h-3.5 w-3.5 shrink-0" />
+        <span>{member.role}</span>
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-cream/70">{member.description}</p>
+    </article>
+  );
+}
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -17,7 +62,20 @@ export const metadata: Metadata = {
     "Novacycle Technologies Ltd turns electronic waste into opportunity through collection, recycling, refurbishment and reuse, and expands access to technology for underserved communities.",
 };
 
-export default function AboutPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AboutPage() {
+  await ensureTeamMembers();
+  const team = await prisma.teamMember.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+  const leadership = team
+    .filter((member) => member.group === "LEADERSHIP")
+    .map((member) => ({ ...member, initials: initialsFromName(member.name) }));
+  const partners = team
+    .filter((member) => member.group === "PARTNER")
+    .map((member) => ({ ...member, initials: initialsFromName(member.name) }));
+  const partnerLoop = partners.length === 0 ? [] : Array.from({ length: 6 }, () => partners).flat();
   return (
     <>
       <PageHero
@@ -120,24 +178,33 @@ export default function AboutPage() {
         <Container>
           <SectionHeading
             eyebrow="The team"
-            title="The CEO and the partners."
-            description="Novacycle is led by its chief executive, with partners beside them."
+            title="Leadership and partners."
+            description="They collect what others discard, restore what still works, and get it into the hands of someone who needs it."
             align="center"
           />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {team.map((member, index) => (
-              <article
-                key={`${member.role}-${index}`}
-                className="group rounded-3xl border border-forest-100 bg-cream p-6 text-center shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift"
-              >
-                <div className="mx-auto grid h-44 w-44 place-items-center overflow-hidden rounded-full bg-forest-800 transition duration-500 ease-out group-hover:scale-125">
-                  <UserRound className="h-24 w-24 text-lime-300" />
-                </div>
-                <h2 className="mt-6 text-lg font-semibold text-forest-950">{member.name}</h2>
-              </article>
-            ))}
-          </div>
+          {leadership.length > 0 && (
+            <div className="mt-14 flex flex-col items-center gap-8">
+              <Eyebrow>Leadership</Eyebrow>
+              <div className="flex flex-wrap justify-center gap-5">
+                {leadership.map((member) => (
+                  <TeamCard key={member.id} member={member} />
+                ))}
+              </div>
+            </div>
+          )}
         </Container>
+        {partners.length > 0 && (
+          <div className="mt-16 flex flex-col items-center gap-8">
+            <Eyebrow>Partners</Eyebrow>
+            <div className="w-full overflow-hidden">
+              <div className="flex w-max animate-marquee gap-5 py-4 motion-reduce:animate-none hover:[animation-play-state:paused]">
+                {partnerLoop.map((member, index) => (
+                  <TeamCard key={`${member.id}-${index}`} member={member} hidden={index >= partners.length} compact />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="bg-sand py-20 lg:py-28">

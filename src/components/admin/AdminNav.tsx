@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ClipboardList, LayoutDashboard, Tags, UserRound, Users } from "lucide-react";
+import { Boxes, ClipboardList, IdCard, LayoutDashboard, Tags, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Permission } from "@/lib/rbac";
 import { can } from "@/lib/rbac";
@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/submissions", label: "Submissions", icon: ClipboardList, permission: "submissions:read" as Permission },
   { href: "/admin/devices", label: "Device inventory", icon: Boxes, permission: "devices:read" as Permission },
   { href: "/admin/prices", label: "Price catalog", icon: Tags, permission: "devices:read" as Permission },
+  { href: "/admin/team", label: "Team", icon: IdCard, permission: "team:read" as Permission },
   { href: "/admin/users", label: "Users & roles", icon: Users, permission: "users:read" as Permission },
   { href: "/admin/profile", label: "Profile", icon: UserRound, permission: "admin:access" as Permission },
 ];

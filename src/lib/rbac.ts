@@ -7,7 +7,9 @@ export type Permission =
   | "devices:read"
   | "devices:write"
   | "users:read"
-  | "users:write";
+  | "users:write"
+  | "team:read"
+  | "team:write";
 
 export const rolePermissions: Record<Role, Permission[]> = {
   SUPER_ADMIN: [
@@ -18,6 +20,8 @@ export const rolePermissions: Record<Role, Permission[]> = {
     "devices:write",
     "users:read",
     "users:write",
+    "team:read",
+    "team:write",
   ],
   ADMIN: [
     "admin:access",
@@ -26,6 +30,8 @@ export const rolePermissions: Record<Role, Permission[]> = {
     "devices:read",
     "devices:write",
     "users:read",
+    "team:read",
+    "team:write",
   ],
   STAFF: ["admin:access", "submissions:read", "submissions:write", "devices:read", "devices:write"],
   VIEWER: ["admin:access", "submissions:read", "devices:read", "users:read"],

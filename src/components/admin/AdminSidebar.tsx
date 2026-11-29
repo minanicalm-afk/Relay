@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Boxes,
   ClipboardList,
+  IdCard,
   LayoutDashboard,
   Menu,
   Tags,
@@ -24,6 +25,7 @@ const links: { href: string; label: string; icon: typeof Boxes; permission: Perm
   { href: "/admin/submissions", label: "Submissions", icon: ClipboardList, permission: "submissions:read" },
   { href: "/admin/devices", label: "Device inventory", icon: Boxes, permission: "devices:read" },
   { href: "/admin/prices", label: "Price catalog", icon: Tags, permission: "devices:read" },
+  { href: "/admin/team", label: "Team", icon: IdCard, permission: "team:read" },
   { href: "/admin/users", label: "Users & roles", icon: Users, permission: "users:read" },
   { href: "/admin/profile", label: "Profile", icon: UserRound, permission: "admin:access" },
 ];

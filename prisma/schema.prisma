@@ -34,6 +34,11 @@ enum SubmissionStatus {
   ARCHIVED
 }
 
+enum TeamGroup {
+  LEADERSHIP
+  PARTNER
+}
+
 enum DeviceStatus {
   RECEIVED
   DIAGNOSING
@@ -87,6 +92,21 @@ model Submission {
   @@index([status])
   @@index([customerId])
   @@index([createdAt])
+}
+
+model TeamMember {
+  id          String    @id @default(cuid())
+  name        String
+  role        String
+  description String
+  imageUrl    String?
+  group       TeamGroup
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([name, group])
+  @@index([group, sortOrder])
 }
 
 model DevicePrice {
