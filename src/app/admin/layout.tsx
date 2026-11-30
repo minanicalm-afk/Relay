@@ -7,7 +7,6 @@ import { roleLabels } from "@/lib/admin";
 import { isDemoMode } from "@/lib/prisma";
 import { AdminProfileMenu } from "@/components/admin/AdminProfileMenu";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { Logo } from "@/components/layout/Logo";
 
 export const dynamic = "force-dynamic";
 
@@ -25,11 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
       <div className="lg:pl-72">
         <header className="sticky top-0 z-30 bg-forest-950 text-white">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 pl-[72px] sm:px-8 sm:pl-[76px] lg:pl-8">
-            <div className="flex items-center gap-3">
-              <Logo light compact href="/admin" />
-              <span className="hidden text-xs font-medium text-white/50 sm:inline">Operations console</span>
-            </div>
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-end px-5 pl-[72px] sm:px-8 sm:pl-[76px] lg:pl-8">
             <AdminProfileMenu
               name={session.name}
               email={session.email}

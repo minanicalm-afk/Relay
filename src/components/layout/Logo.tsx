@@ -18,22 +18,15 @@ export function Logo({
       href={href}
       className={cn("group inline-flex items-center", className)}
     >
-      <span
-        className={cn(
-          "inline-flex items-center",
-          light && "rounded-xl bg-white px-2.5 py-1 shadow-sm",
-        )}
-      >
-        <Image
-          src="/brand/logo.png"
-          alt="Nova Cycle Technologies"
-          width={725}
-          height={217}
-          priority={!light}
-          className={cn("w-auto", compact ? "h-8" : "h-10 sm:h-11")}
-          style={{ width: "auto" }}
-        />
-      </span>
+      <Image
+        src={light ? "/brand/logo-on-dark.png" : "/brand/logo.png"}
+        alt="Nova Cycle Technologies"
+        width={725}
+        height={217}
+        priority={!light}
+        className={cn("w-auto", compact ? "h-8" : "h-10 sm:h-11")}
+        style={{ width: "auto" }}
+      />
     </Link>
   );
 }
