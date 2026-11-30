@@ -70,7 +70,10 @@ export async function GET(request: Request) {
     user = existing
       ? await prisma.user.update({
           where: { id: existing.id },
-          data: { googleId },
+          data: {
+            googleId,
+            ...(existing.hasPassword === false && profile.name?.trim() ? { name: profile.name.trim() } : {}),
+          },
         })
       : await prisma.user.create({
           data: {

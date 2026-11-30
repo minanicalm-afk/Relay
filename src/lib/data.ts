@@ -218,22 +218,22 @@ export const processSteps = [
 
 export const leadership = [
   {
-    name: "Joachi Otachi",
+    name: "Joseph Otachi",
     initials: "JO",
     role: "Chief Executive Officer",
     description:
       "Leads Novacycle Technologies Ltd and sets the direction for e-waste management, digital inclusion and the work across Juja and Nairobi.",
   },
   {
-    name: "Smollo",
-    initials: "SM",
+    name: "Lionel Smollo",
+    initials: "LS",
     role: "Co-Founder",
     description:
       "Co-founded Novacycle and works with the chief executive on the direction of the company and the communities it serves.",
   },
   {
-    name: "Evans",
-    initials: "EV",
+    name: "Evans Mukonzo",
+    initials: "EM",
     role: "Operations Manager",
     description:
       "Runs day-to-day operations, from collections and recycling to IT upgrades for homes, schools and businesses.",

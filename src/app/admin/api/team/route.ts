@@ -3,13 +3,16 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authorizeAdmin } from "@/lib/authorize-admin";
 import { prisma } from "@/lib/prisma";
+import { teamPhotoPathPattern } from "@/lib/team-photo";
+
+const imageUrl = z.union([z.literal(""), z.string().url(), z.string().regex(teamPhotoPathPattern)]);
 
 const createSchema = z.object({
   name: z.string().min(1),
   role: z.string().min(1),
   description: z.string().min(1),
   group: z.enum(["LEADERSHIP", "PARTNER"]),
-  imageUrl: z.string().url().optional().or(z.literal("")),
+  imageUrl: imageUrl.optional(),
 });
 
 export async function POST(request: Request) {

@@ -24,6 +24,7 @@ type Props = {
 
 export function UsersManager({ users, currentUserId, canWrite }: Props) {
   const router = useRouter();
+  const [method, setMethod] = useState<"password" | "google">("password");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,7 +40,9 @@ export function UsersManager({ users, currentUserId, canWrite }: Props) {
     const response = await fetch("/admin/api/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password, role }),
+      body: JSON.stringify(
+        method === "google" ? { method, email, role } : { method, name, email, password, role },
+      ),
     });
     const data = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) {
@@ -51,7 +54,11 @@ export function UsersManager({ users, currentUserId, canWrite }: Props) {
     setEmail("");
     setPassword("");
     setRole("STAFF");
-    setMessage("User created. They can sign in with the password you set.");
+    setMessage(
+      method === "google"
+        ? "Authorized. They sign in with Google using this email and receive this role."
+        : "User created. They can sign in with the password you set.",
+    );
     setBusy(false);
     router.refresh();
   }
@@ -64,19 +71,44 @@ export function UsersManager({ users, currentUserId, canWrite }: Props) {
           <UserPlus className="h-4 w-4 text-forest-600" />
           <h2 className="text-base font-semibold text-forest-950">Add a team member</h2>
         </div>
+        <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-forest-50 p-1 sm:max-w-md">
+          <button
+            type="button"
+            onClick={() => setMethod("password")}
+            className={`rounded-xl px-3 py-2 text-sm font-semibold ${method === "password" ? "bg-white text-forest-950 shadow-card" : "text-forest-700"}`}
+          >
+            Email and password
+          </button>
+          <button
+            type="button"
+            onClick={() => setMethod("google")}
+            className={`rounded-xl px-3 py-2 text-sm font-semibold ${method === "google" ? "bg-white text-forest-950 shadow-card" : "text-forest-700"}`}
+          >
+            Google
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-forest-900/70">
+          {method === "google"
+            ? "Enter the Google email and the role. No password is set. The first time they continue with Google, they sign in with this role."
+            : "Create an account that signs in with an email and a temporary password."}
+        </p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="field-label" htmlFor="new-user-name">Name</label>
-            <input id="new-user-name" className="field-input" value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
+          {method === "password" && (
+            <div>
+              <label className="field-label" htmlFor="new-user-name">Name</label>
+              <input id="new-user-name" className="field-input" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+          )}
           <div>
             <label className="field-label" htmlFor="new-user-email">Email</label>
             <input id="new-user-email" type="email" className="field-input" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
-          <div>
-            <label className="field-label" htmlFor="new-user-password">Temporary password (8+ characters)</label>
-            <input id="new-user-password" type="password" className="field-input" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
+          {method === "password" && (
+            <div>
+              <label className="field-label" htmlFor="new-user-password">Temporary password (8+ characters)</label>
+              <input id="new-user-password" type="password" className="field-input" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+          )}
           <div>
             <label className="field-label" htmlFor="new-user-role">Role</label>
             <select id="new-user-role" className="field-input" value={role} onChange={(e) => setRole(e.target.value as AdminRoleValue)}>
@@ -93,7 +125,7 @@ export function UsersManager({ users, currentUserId, canWrite }: Props) {
           </p>
         )}
         <Button className="mt-5" onClick={createUser} disabled={busy}>
-          {busy ? "Creating..." : "Create user"}
+          {busy ? "Saving..." : method === "google" ? "Authorize Google email" : "Create user"}
         </Button>
       </div>
       )}

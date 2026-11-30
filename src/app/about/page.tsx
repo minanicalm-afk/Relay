@@ -4,6 +4,7 @@ import { ArrowRight, Compass, Eye, Leaf, MapPin } from "lucide-react";
 import { values } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { ensureTeamMembers, initialsFromName } from "@/lib/team";
+import { teamPhotoSrc } from "@/lib/team-photo";
 import { siteConfig } from "@/lib/config";
 import { PageHero } from "@/components/shared/PageHero";
 import { CTASection } from "@/components/shared/CTASection";
@@ -39,7 +40,8 @@ function TeamCard({
         }
       >
         {member.imageUrl ? (
-          <Image src={member.imageUrl} alt="" fill className="object-cover" sizes={compact ? "80px" : "112px"} />
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={teamPhotoSrc(member.imageUrl) ?? member.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <span className="grid h-full w-full place-items-center">{member.initials}</span>
         )}
