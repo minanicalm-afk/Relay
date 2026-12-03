@@ -20,7 +20,7 @@ export default async function AdminOverviewPage() {
     prisma.submission.count(),
     prisma.submission.count({ where: { status: "NEW" } }),
     prisma.device.count(),
-    prisma.user.count({ where: { active: true } }),
+    prisma.user.count({ where: { active: true, role: { not: "CUSTOMER" } } }),
     prisma.devicePrice.count({ where: { active: true } }),
     prisma.submission.findMany({
       take: 6,
