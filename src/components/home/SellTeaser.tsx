@@ -40,7 +40,7 @@ export function SellTeaser() {
             ))}
           </div>
 
-          <Button href="/sell" size="lg" className="mt-9" icon={<ArrowRight className="h-4 w-4" />}>
+          <Button href="/sell#offer-form" size="lg" className="mt-9" icon={<ArrowRight className="h-4 w-4" />}>
             Get my instant offer
           </Button>
         </div>

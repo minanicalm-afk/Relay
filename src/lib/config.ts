@@ -17,7 +17,7 @@ export const siteConfig = {
   whatsapp: "254729843111",
   whatsappDefaultMessage:
     "Hello Novacycle! I'd like to learn more about your services.",
-  hours: "Monday – Saturday, 8:00 AM – 6:00 PM",
+  hours: "Monday – Saturday, 8:00 AM – 9:00 PM",
   map: {
     label: "Josachi Computers, Alma Matta Building, Gachororo Road, Juja",
     lat: -1.0949261,

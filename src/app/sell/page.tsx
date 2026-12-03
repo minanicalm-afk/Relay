@@ -29,7 +29,7 @@ export default function SellPage() {
         imageAlt="A laptop ready to be sold"
       />
 
-      <section className="bg-cream py-14 lg:py-20">
+      <section id="offer-form" className="scroll-mt-32 bg-cream py-14 lg:py-20">
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-10">
             <SellForm />

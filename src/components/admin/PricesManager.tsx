@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { BrandModelFields } from "@/components/devices/BrandModelFields";
 import { Button } from "@/components/ui/Button";
 import { formatAmount, formatDay } from "@/lib/admin";
 import {
@@ -143,21 +144,31 @@ export function PricesManager({ prices }: { prices: PriceRow[] }) {
               id="price-device-type"
               className="field-input"
               value={form.deviceType}
-              onChange={(e) => setField("deviceType", e.target.value as DeviceCategory)}
+              onChange={(e) => {
+                setForm((prev) => ({
+                  ...prev,
+                  deviceType: e.target.value as DeviceCategory,
+                  brand: "",
+                  modelName: "",
+                }));
+              }}
             >
               {DEVICE_CATEGORIES.map((item) => (
                 <option key={item.value} value={item.value}>{item.label}</option>
               ))}
             </select>
           </div>
-          <div>
-            <label className="field-label" htmlFor="price-brand">Brand</label>
-            <input id="price-brand" className="field-input" placeholder="e.g. Dell, HP, Apple" value={form.brand} onChange={(e) => setField("brand", e.target.value)} />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="price-model">Model</label>
-            <input id="price-model" className="field-input" placeholder="e.g. Latitude 7440" value={form.modelName} onChange={(e) => setField("modelName", e.target.value)} />
-          </div>
+          <BrandModelFields
+            key={`${editingId ?? "new"}-${form.deviceType}`}
+            category={form.deviceType as DeviceCategory}
+            brand={form.brand}
+            model={form.modelName}
+            allowAny
+            idPrefix="price"
+            onChange={({ brand, model }) => {
+              setForm((prev) => ({ ...prev, brand, modelName: model }));
+            }}
+          />
           <div>
             <label className="field-label" htmlFor="price-age">Age</label>
             <select id="price-age" className="field-input" value={form.age} onChange={(e) => setField("age", e.target.value as Age | "")}>

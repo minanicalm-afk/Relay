@@ -29,6 +29,7 @@ import {
   type DeviceCategory,
   type OfferResult,
 } from "@/lib/pricing";
+import { BrandModelFields } from "@/components/devices/BrandModelFields";
 import { requestOffer } from "@/lib/offers-client";
 import { cn, formatKES, formatRange, generateReference } from "@/lib/utils";
 import { saveSubmission, updateSubmissionStatus, type SaveSubmissionPayload } from "@/lib/submissions-client";
@@ -123,7 +124,6 @@ export function SellForm() {
   async function nextStep() {
     if (step === 1 && validateStepOne()) {
       setStep(2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (step === 2 && validateStepTwo()) {
       const result = await requestOffer({
         category: category as DeviceCategory,
@@ -138,7 +138,6 @@ export function SellForm() {
       setOfferSource({ catalogUsed: result.catalogUsed, label: result.matchedPriceLabel });
       setReference(nextReference);
       setStep(3);
-      window.scrollTo({ top: 0, behavior: "smooth" });
 
       setSaveState("saving");
       const saved = await saveSubmission({
@@ -339,7 +338,9 @@ export function SellForm() {
                     type="button"
                     onClick={() => {
                       setCategory(item.value);
-                      setErrors((prev) => ({ ...prev, category: "" }));
+                      setBrand("");
+                      setModel("");
+                      setErrors((prev) => ({ ...prev, category: "", brand: "" }));
                     }}
                     className={cn(
                       "rounded-2xl border px-3 py-3 text-center text-xs font-semibold transition sm:text-sm",
@@ -356,30 +357,20 @@ export function SellForm() {
             </div>
 
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="field-label" htmlFor="brand">Brand *</label>
-                <input
-                  id="brand"
-                  className="field-input"
-                  placeholder="e.g. Apple, Dell, Samsung"
-                  value={brand}
-                  onChange={(e) => {
-                    setBrand(e.target.value);
-                    setErrors((prev) => ({ ...prev, brand: "" }));
-                  }}
-                />
-                {errors.brand && <p className="field-error">{errors.brand}</p>}
-              </div>
-              <div>
-                <label className="field-label" htmlFor="model">Model (optional)</label>
-                <input
-                  id="model"
-                  className="field-input"
-                  placeholder="e.g. MacBook Air M1"
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                />
-              </div>
+              <BrandModelFields
+                key={category || "none"}
+                category={category}
+                brand={brand}
+                model={model}
+                brandRequired
+                idPrefix="sell"
+                brandError={errors.brand}
+                onChange={({ brand: nextBrand, model: nextModel }) => {
+                  setBrand(nextBrand);
+                  setModel(nextModel);
+                  setErrors((prev) => ({ ...prev, brand: "" }));
+                }}
+              />
             </div>
 
             <div className="mt-6">

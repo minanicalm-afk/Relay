@@ -34,7 +34,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   if (!service) notFound();
 
   const isBuyback = service.slug === "buyback";
-  const primaryHref = isBuyback ? "/sell" : "/contact";
+  const primaryHref = isBuyback ? "/sell#offer-form" : "/contact";
   const primaryLabel = isBuyback ? "Get an instant offer" : "Request this service";
 
   const related = services.filter((item) => item.slug !== service.slug).slice(0, 3);
