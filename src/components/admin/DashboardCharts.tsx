@@ -11,7 +11,7 @@ function trim(value: number) {
 }
 
 function axisMax(value: number) {
-  if (value <= 0) return 4;
+  if (value <= 10) return 10;
   const power = 10 ** Math.floor(Math.log10(value));
   const step = value / power;
   const nice = step <= 1 ? 1 : step <= 2 ? 2 : step <= 5 ? 5 : 10;
