@@ -18,12 +18,12 @@ export function SellTeaser() {
                 Get an instant offer for your <span className="text-forest-500">old device.</span>
               </>
             }
-            description="Describe it, upload a few photos and your receipt, and our system gives you a fair estimate in seconds. Accept it, bargain with us on WhatsApp, or simply cancel — the choice is yours."
+            description="Describe the device and add photos on this page for your own reference. The offer is calculated from the details. Photos are not uploaded. Accept it, bargain with us on WhatsApp, or simply cancel."
           />
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {[
-              { icon: Camera, title: "Upload photos", text: "Show us the real condition of your device." },
+              { icon: Camera, title: "Add photos locally", text: "They stay in your browser so you can send them on WhatsApp." },
               { icon: ReceiptText, title: "Prove ownership", text: "A receipt keeps every sale safe and legitimate." },
               { icon: Sparkles, title: "Instant estimate", text: "Transparent pricing based on real factors." },
               { icon: Check, title: "You decide", text: "Accept, negotiate or walk away — no pressure." },
@@ -80,7 +80,7 @@ export function SellTeaser() {
                   </div>
                   <div className="rounded-xl bg-forest-50 p-2 text-center">
                     <p className="text-[10px] text-forest-900/80">Proof</p>
-                    <p className="text-xs font-bold text-forest-800">Uploaded</p>
+                    <p className="text-xs font-bold text-forest-800">On hand</p>
                   </div>
                 </div>
                 <div className="mt-5 flex gap-2">

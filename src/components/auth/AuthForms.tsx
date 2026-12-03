@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lock, Mail, Phone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/layout/Logo";
+import { safeNextPath } from "@/lib/safe-next";
 
 function safeNext(value: string | undefined): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
-  return value;
+  return safeNextPath(value) ?? "/account";
 }
 
 const googleErrors: Record<string, string> = {
@@ -20,6 +20,7 @@ const googleErrors: Record<string, string> = {
   google_inactive: "This account is inactive. Contact Novacycle to restore it.",
   google_mismatch: "This email is already linked to a different Google account.",
   google_failed: "Google sign-in failed. Try again.",
+  verify: "That confirmation link is invalid or expired. Request a new one from your account.",
 };
 
 function googleHref(nextPath?: string) {
@@ -99,7 +100,15 @@ function OrDivider() {
   );
 }
 
-export function SignInForm({ nextPath, errorCode }: { nextPath?: string; errorCode?: string }) {
+export function SignInForm({
+  nextPath,
+  errorCode,
+  notice,
+}: {
+  nextPath?: string;
+  errorCode?: string;
+  notice?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -132,6 +141,7 @@ export function SignInForm({ nextPath, errorCode }: { nextPath?: string; errorCo
     >
       <GoogleButton nextPath={nextPath} />
       <OrDivider />
+      {notice && <p className="mb-4 rounded-2xl bg-forest-50 px-4 py-3 text-sm text-forest-800">{notice}</p>}
       {(errorCode && googleErrors[errorCode]) && (
         <p className="field-error mb-4" role="alert">{googleErrors[errorCode]}</p>
       )}
@@ -160,13 +170,13 @@ export function SignInForm({ nextPath, errorCode }: { nextPath?: string; errorCo
 }
 
 export function SignUpForm() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState("");
 
   async function submit() {
     setBusy(true);
@@ -176,14 +186,13 @@ export function SignUpForm() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, phone, password }),
     });
-    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    const data = (await response.json().catch(() => ({}))) as { error?: string; message?: string };
     setBusy(false);
     if (!response.ok) {
       setError(data.error ?? "Could not create the account.");
       return;
     }
-    router.push("/account");
-    router.refresh();
+    setDone(data.message ?? "Check your email for a confirmation link.");
   }
 
   return (
@@ -205,7 +214,8 @@ export function SignUpForm() {
         <AuthField id="sign-up-phone" label="Phone" type="tel" autoComplete="tel" placeholder="+254 7..." icon={<Phone className="h-4 w-4" />} value={phone} onChange={setPhone} />
         <AuthField id="sign-up-password" label="Password" type="password" autoComplete="new-password" icon={<Lock className="h-4 w-4" />} value={password} onChange={setPassword} />
         {error && <p className="field-error" role="alert">{error}</p>}
-        <Button className="w-full" type="submit" disabled={busy} icon={<ArrowRight className="h-4 w-4" />}>
+        {done && <p className="rounded-2xl bg-forest-50 px-4 py-3 text-sm text-forest-800">{done}</p>}
+        <Button className="w-full" type="submit" disabled={busy || Boolean(done)} icon={<ArrowRight className="h-4 w-4" />}>
           {busy ? "Creating account..." : "Create account"}
         </Button>
       </form>

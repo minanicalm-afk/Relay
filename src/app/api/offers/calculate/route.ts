@@ -10,17 +10,21 @@ import {
   type DeviceCategory,
 } from "@/lib/pricing";
 import { calculateCatalogOffer } from "@/lib/server-pricing";
+import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
 
 const schema = z.object({
-  category: z.string(),
-  brand: z.string(),
-  model: z.string().optional(),
-  condition: z.string(),
-  age: z.string(),
-  accessories: z.array(z.string()).default([]),
+  category: z.string().max(40),
+  brand: z.string().max(120),
+  model: z.string().max(120).optional(),
+  condition: z.string().max(40),
+  age: z.string().max(40),
+  accessories: z.array(z.string().max(40)).max(8).default([]),
 });
 
 export async function POST(request: Request) {
+  const allowed = await rateLimit(`offer:${clientIp(request)}`, 30, 60 * 60 * 1000);
+  if (!allowed) return NextResponse.json(tooMany(), { status: 429 });
+
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid device details." }, { status: 400 });

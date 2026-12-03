@@ -32,6 +32,10 @@ export async function POST(request: Request, { params }: Props) {
         name: parsed.data.name?.trim(),
         role: parsed.data.role,
         active: parsed.data.active,
+        sessionVersion:
+          parsed.data.role !== undefined || parsed.data.active !== undefined
+            ? { increment: 1 }
+            : undefined,
       },
     });
   } catch {

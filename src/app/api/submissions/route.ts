@@ -3,36 +3,58 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { sendSubmissionEmails } from "@/lib/form-mail";
+import {
+  ACCESSORIES,
+  AGES,
+  CONDITIONS,
+  DEVICE_CATEGORIES,
+  type Accessory,
+  type Age,
+  type Condition,
+  type DeviceCategory,
+} from "@/lib/pricing";
 import { isDemoMode, prisma } from "@/lib/prisma";
+import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
+import { calculateCatalogOffer } from "@/lib/server-pricing";
 
 const deviceSchema = z.object({
-  deviceType: z.string().min(1),
-  brand: z.string().optional(),
-  model: z.string().optional(),
-  age: z.string().optional(),
-  condition: z.string().optional(),
-  accessories: z.array(z.string()).optional(),
-  description: z.string().optional(),
+  deviceType: z.string().trim().min(1).max(120),
+  brand: z.string().max(120).optional(),
+  model: z.string().max(120).optional(),
+  age: z.string().max(80).optional(),
+  condition: z.string().max(80).optional(),
+  accessories: z.array(z.string().max(80)).max(12).optional(),
+  description: z.string().max(4000).optional(),
   offerAmount: z.number().int().nonnegative().optional(),
-  pricingSource: z.string().optional(),
-  matchedPrice: z.string().nullable().optional(),
-  reference: z.string().optional(),
-  photoNames: z.array(z.string()).optional(),
-  receiptName: z.string().optional(),
+  pricingSource: z.string().max(40).optional(),
+  matchedPrice: z.string().max(200).nullable().optional(),
+  reference: z.string().max(80).optional(),
+  photoNames: z.array(z.string().max(200)).max(8).optional(),
+  receiptName: z.string().max(200).optional(),
 });
 
 const submissionSchema = z.object({
   type: z.enum(["CONTACT", "PICKUP", "DONATION", "PARTNERSHIP", "SELL", "EVENT"]),
-  name: z.string().min(1),
-  email: z.string().email().optional().or(z.literal("")),
-  phone: z.string().optional(),
-  location: z.string().optional(),
-  message: z.string().optional(),
-  details: z.record(z.unknown()).optional(),
+  name: z.string().trim().min(1).max(120),
+  email: z.string().email().max(200).optional().or(z.literal("")),
+  phone: z.string().max(40).optional(),
+  location: z.string().max(200).optional(),
+  message: z.string().max(4000).optional(),
+  details: z.record(z.string().max(80), z.unknown()).optional(),
   device: deviceSchema.optional(),
 });
 
+function asEnum<T extends string>(value: unknown, allowed: readonly { value: T }[]): T | null {
+  if (typeof value !== "string") return null;
+  return allowed.some((item) => item.value === value) ? (value as T) : null;
+}
+
 export async function POST(request: Request) {
+  const allowed = await rateLimit(`submit:${clientIp(request)}`, 8, 60 * 60 * 1000);
+  if (!allowed) return NextResponse.json(tooMany(), { status: 429 });
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > 64_000) return NextResponse.json({ error: "Submission is too large." }, { status: 413 });
+
   const body = await request.json().catch(() => null);
   const parsed = submissionSchema.safeParse(body);
 
@@ -41,15 +63,51 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
+  if (data.details && JSON.stringify(data.details).length > 8000) {
+    return NextResponse.json({ error: "Submission is too large." }, { status: 400 });
+  }
   const email = data.email?.trim() ? data.email.trim().toLowerCase() : null;
   const session = await getSession();
+  let customerId: string | undefined;
+  if (session) {
+    const account = await prisma.user.findUnique({
+      where: { id: session.sub },
+      select: { emailVerified: true, email: true },
+    });
+    if (account?.emailVerified && (!email || account.email.toLowerCase() === email)) {
+      customerId = session.sub;
+    }
+  }
+
+  let offerAmount: number | null = null;
+  let pricingSource: string | null = null;
+  let matchedPrice: string | null = null;
+  if (data.type === "SELL" && data.details) {
+    const category = asEnum<DeviceCategory>(data.details.category, DEVICE_CATEGORIES);
+    const condition = asEnum<Condition>(data.details.condition, CONDITIONS);
+    const age = asEnum<Age>(data.details.age, AGES);
+    const brand = typeof data.details.brand === "string" ? data.details.brand.slice(0, 120) : "";
+    if (category && condition && age && brand) {
+      const accessories = Array.isArray(data.details.accessories)
+        ? data.details.accessories.flatMap((item) => {
+            const value = asEnum<Accessory>(item, ACCESSORIES);
+            return value ? [value] : [];
+          })
+        : [];
+      const model = typeof data.details.model === "string" ? data.details.model.slice(0, 120) : undefined;
+      const priced = await calculateCatalogOffer({ category, brand, model, condition, age, accessories });
+      offerAmount = priced.estimate;
+      pricingSource = priced.catalogUsed ? "catalog" : "standard";
+      matchedPrice = priced.matchedPriceLabel ?? null;
+    }
+  }
 
   const submission = await prisma.submission.create({
     data: {
       type: data.type,
       name: data.name.trim(),
       email,
-      customerId: session?.sub,
+      customerId,
       phone: data.phone?.trim() || null,
       location: data.location?.trim() || null,
       message: data.message?.trim() || null,
@@ -66,9 +124,9 @@ export async function POST(request: Request) {
                 ? (data.device.accessories as Prisma.InputJsonValue)
                 : undefined,
               description: data.device.description?.trim() || null,
-              offerAmount: data.device.offerAmount ?? null,
-              pricingSource: data.device.pricingSource?.trim() || null,
-              matchedPrice: data.device.matchedPrice?.trim() || null,
+              offerAmount,
+              pricingSource,
+              matchedPrice,
               reference: data.device.reference?.trim() || null,
               photoNames: data.device.photoNames
                 ? (data.device.photoNames as Prisma.InputJsonValue)
@@ -98,7 +156,7 @@ export async function POST(request: Request) {
             age: data.device.age,
             condition: data.device.condition,
             description: data.device.description,
-            offerAmount: data.device.offerAmount,
+            offerAmount,
             reference: data.device.reference,
           }
         : null,

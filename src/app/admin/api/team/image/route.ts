@@ -3,14 +3,21 @@ import { NextResponse } from "next/server";
 import { authorizeAdmin } from "@/lib/authorize-admin";
 import { teamPhotoPath } from "@/lib/team-photo";
 
-const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-function imageType(file: File) {
-  if (allowed.has(file.type)) return file.type;
-  const name = file.name.toLowerCase();
-  if (name.endsWith(".png")) return "image/png";
-  if (name.endsWith(".webp")) return "image/webp";
-  if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
+function imageType(bytes: Uint8Array) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
   return "";
 }
 
@@ -27,7 +34,7 @@ export async function POST(request: Request) {
   if (!(file instanceof File) || file.size === 0) {
     return NextResponse.json({ error: "Choose an image." }, { status: 400 });
   }
-  const contentType = imageType(file);
+  const contentType = imageType(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
   if (!contentType) {
     return NextResponse.json({ error: "Use a JPEG, PNG, or WebP image." }, { status: 400 });
   }

@@ -23,6 +23,7 @@ type SessionUser = {
   email: string;
   name: string;
   role: Role;
+  sessionVersion?: number;
 };
 
 export function sessionCookieOptions() {
@@ -31,7 +32,7 @@ export function sessionCookieOptions() {
     sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 12,
   };
 }
 
@@ -40,11 +41,12 @@ export async function issueSessionToken(user: SessionUser): Promise<string> {
     email: user.email,
     name: user.name,
     role: user.role,
+    sessionVersion: user.sessionVersion ?? 0,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("12h")
     .sign(getAuthSecret());
 }
 
@@ -78,11 +80,20 @@ export async function getSession(): Promise<SessionPayload | null> {
       return null;
     }
 
+    const issuedAt = typeof payload.iat === "number" ? payload.iat : 0;
+    if (!issuedAt || Date.now() / 1000 - issuedAt > 60 * 60 * 12) return null;
+    const tokenVersion = typeof payload.sessionVersion === "number" ? payload.sessionVersion : 0;
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, name: true, role: true, active: true, sessionVersion: true },
+    });
+    if (!user?.active || user.sessionVersion !== tokenVersion) return null;
+
     return {
-      sub: payload.sub,
-      email: payload.email,
-      name: payload.name,
-      role: payload.role,
+      sub: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
     };
   } catch {
     return null;

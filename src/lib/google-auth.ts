@@ -1,4 +1,7 @@
 import { randomBytes } from "crypto";
+import { safeNextPath } from "./safe-next";
+
+export { safeNextPath };
 
 export const GOOGLE_STATE_COOKIE = "relay_google_oauth";
 
@@ -8,11 +11,6 @@ export function googleConfigured(): boolean {
 
 export function googleRedirectUri(origin: string): string {
   return `${origin}/api/auth/google/callback`;
-}
-
-export function safeNextPath(value: string | null | undefined): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
-  return value;
 }
 
 export function createGoogleState(): string {

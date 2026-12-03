@@ -28,7 +28,7 @@ export async function POST(request: Request, { params }: Props) {
       where: { id: assignedToId },
       select: { active: true, role: true },
     });
-    if (!assignee?.active || assignee.role === Role.VIEWER) {
+    if (!assignee?.active || assignee.role === Role.VIEWER || assignee.role === Role.CUSTOMER) {
       return NextResponse.json({ error: "Choose an active staff member or admin." }, { status: 400 });
     }
   }

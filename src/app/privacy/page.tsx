@@ -13,27 +13,27 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Information you share with us",
-    body: "When you use our forms, we ask for details such as your name, phone number, email address, location, device information and a short message. We only ask for what we need to respond to your enquiry and arrange the service you requested.",
+    body: "Contact, pickup, donation, partnership, event and sell forms send your name, email, phone, location, message and device details to Novacycle. We store that record so the team can respond. If you create an account, we also store your name, email, phone and a password hash. Signing in with Google shares the name and verified email Google provides.",
   },
   {
     title: "How we use it",
-    body: "We use your information to reply to your enquiry, schedule pickups, calculate and confirm offers, coordinate donations and upgrades, and keep records of the services we provide. We do not sell your personal information to third parties.",
+    body: "We use your information to reply to your enquiry, schedule pickups, calculate offers, coordinate donations and partnerships, and keep an operational record. Offer amounts on sell requests are calculated on our server from the device details and the price catalog. We email a copy of the form to our team and, when you give an email address, to you. We do not sell your personal information.",
   },
   {
-    title: "WhatsApp handoff",
-    body: "Our website does not send your form directly to a server. Instead, it opens WhatsApp with your details prefilled so you can review and send the message yourself. Once sent, the message is handled by WhatsApp and our team according to WhatsApp's own terms and privacy policy.",
+    title: "Where it is processed",
+    body: "The site is hosted on Vercel. Form and account records are stored in a Neon Postgres database in the United States. Email is sent through Resend. Google processes Google sign-in. WhatsApp is optional: some buttons open a chat with a message you can review before you send it. Those companies process data under their own terms.",
   },
   {
     title: "Photos and proof of ownership",
-    body: "Images and documents you select in the sell-your-electronics form are previewed locally in your browser only. They are not uploaded to our servers by the website. If you choose to send them to us during the WhatsApp conversation, they become part of that conversation and should only be shared with our official number.",
+    body: "Device photos and proof-of-ownership files selected in the sell form stay in your browser. The server stores the file name only, not the image or document. Team profile photos uploaded by an administrator are stored so they can appear on the About page. Do not send identity documents through the website form.",
   },
   {
-    title: "Partner and donation records",
-    body: "We keep basic records of donations, collections and partnerships so we can give you an impact summary and meet our reporting obligations. These records are stored carefully and shared only where required by law or with your consent.",
+    title: "Accounts, cookies and retention",
+    body: "A sign-in cookie named techgive_admin_session keeps you signed in. It is necessary for the account, lasts up to 12 hours, and is not used for advertising. We keep form and account records while we need them to provide the service and meet operational or legal record-keeping duties, then delete or de-identify them. There is no separate marketing cookie.",
   },
   {
     title: "Your choices",
-    body: "You can choose not to provide information, but some details are needed for us to help you. You may ask us what information we hold about you, request corrections, or ask us to delete it where we are able to do so. Contact us using the details below.",
+    body: "You can ask what information we hold, ask for a correction, or ask us to delete it where we are able to. Email novacycletechnologies@gmail.com or use the contact details on this site. Confirming your email is required before earlier form submissions are attached to an account. Changing your email requires a new confirmation and does not move another person's records onto your account.",
   },
 ];
 
@@ -69,11 +69,11 @@ export default function PrivacyPage() {
             <div className="mt-7 space-y-3 rounded-3xl border border-forest-100 bg-white p-6 shadow-card text-sm">
               <p className="flex items-start gap-3 text-forest-900/75">
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />
-                Forms hand off to WhatsApp — you review before sending.
+                Forms are stored and emailed. WhatsApp is an extra step you choose.
               </p>
               <p className="flex items-start gap-3 text-forest-900/75">
                 <UploadCloud className="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />
-                Uploads stay in your browser until you send them yourself.
+                Sell-form photos stay in your browser. Only the file name is saved.
               </p>
             </div>
           </div>
@@ -89,8 +89,8 @@ export default function PrivacyPage() {
               </article>
             ))}
             <p className="px-2 pt-2 text-xs text-forest-900/65">
-              Last updated: {new Date().getFullYear()}. This policy should be
-              reviewed with your legal adviser before launch.
+              Last updated: December 2026. This notice describes the live site.
+              Have a lawyer review it before you rely on it as legal advice.
             </p>
           </div>
         </Container>

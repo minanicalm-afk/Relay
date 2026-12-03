@@ -3,10 +3,14 @@ import { PrismaClient } from "@prisma/client";
 import { submissionTypes } from "./options";
 
 /**
- * When DATABASE_URL is absent, the app runs in a safe demo mode.
- * Admin access is open and records live in memory until the server restarts.
+ * When DATABASE_URL is absent, local development runs in memory.
+ * Production must have a database or it refuses to boot.
  */
-export const isDemoMode = !process.env.DATABASE_URL;
+if (process.env.NODE_ENV === "production" && !process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL must be set in production.");
+}
+
+export const isDemoMode = process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL;
 
 const now = () => new Date();
 const id = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
@@ -38,6 +42,8 @@ const demoStore = globalForDemo.techgiveDemoStore ?? {
       passwordHash: "$2b$12$wS3HaWEn30naubDvGacw2.rHRWrMUiqodXBGQNFDQPU48IMog0FWu",
       googleId: null,
       hasPassword: true,
+      emailVerified: true,
+      sessionVersion: 0,
       role: "SUPER_ADMIN",
       active: true,
       createdAt: now(),
@@ -205,7 +211,11 @@ function applyArgs(rows: Row[], args: Row = {}): Row[] {
 
 function demoUpdate(row: Row, data: Row): Row {
   for (const [key, value] of Object.entries(data)) {
-    if (value !== undefined) row[key] = value;
+    if (value && typeof value === "object" && "increment" in value && typeof value.increment === "number") {
+      row[key] = Number(row[key] ?? 0) + value.increment;
+    } else if (value !== undefined) {
+      row[key] = value;
+    }
   }
   row.updatedAt = now();
   return clone(row);
@@ -427,8 +437,11 @@ const demoPrisma = {
       return row ? shapeFields(row, args.select) : null;
     },
     create: async (args: Row) => {
+      const data = args.data as Row;
       const record: Row = {
-        ...(args.data as Row),
+        emailVerified: false,
+        sessionVersion: 0,
+        ...data,
         id: id("usr"),
         createdAt: now(),
         updatedAt: now(),

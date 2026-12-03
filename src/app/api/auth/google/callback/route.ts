@@ -72,6 +72,7 @@ export async function GET(request: Request) {
           where: { id: existing.id },
           data: {
             googleId,
+            emailVerified: true,
             ...(existing.hasPassword === false && profile.name?.trim() ? { name: profile.name.trim() } : {}),
           },
         })
@@ -82,6 +83,7 @@ export async function GET(request: Request) {
             googleId,
             passwordHash: await hashPassword(randomBytes(32).toString("hex")),
             hasPassword: false,
+            emailVerified: true,
             role: "CUSTOMER",
             active: true,
           },

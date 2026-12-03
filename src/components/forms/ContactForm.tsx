@@ -74,8 +74,7 @@ export function ContactForm() {
     <div className="flex h-full flex-col rounded-4xl border border-forest-100 bg-white p-6 shadow-card sm:p-9">
       <h2 className="text-2xl font-semibold text-forest-950">Send us a message</h2>
       <p className="mt-2 text-sm text-forest-900/75">
-        Fill this in and we will open WhatsApp with your details ready to send —
-        no form goes unanswered.
+        We keep a copy of this message and open WhatsApp with the same details ready for you to send.
       </p>
 
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
@@ -124,7 +123,7 @@ export function ContactForm() {
       </Button>
       <p className="mt-4 flex items-center gap-2 text-xs text-forest-900/80">
         <WhatsAppIcon className="h-3.5 w-3.5 text-green-600" />
-        You will review the message in WhatsApp before sending. Nothing is sent automatically.
+        We save this enquiry, then open WhatsApp so you can review the message before you send it.
       </p>
       <div className="mt-auto flex items-start gap-2 rounded-2xl bg-forest-50 p-4 pt-6 text-xs text-forest-900/75">
         <Check className="mt-0.5 h-4 w-4 shrink-0 text-forest-600" />

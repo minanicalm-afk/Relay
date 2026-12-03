@@ -94,8 +94,8 @@ export function SellForm() {
 
   function validateStepTwo() {
     const next: Record<string, string> = {};
-    if (photos.length === 0) next.photos = "Upload at least one photo of your device.";
-    if (!receipt) next.receipt = "Upload a receipt or proof of ownership.";
+    if (photos.length === 0) next.photos = "Add at least one photo of your device.";
+    if (!receipt) next.receipt = "Add a receipt or proof of ownership.";
     if (!confirmed) next.confirmed = "Please confirm that you own this device.";
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -191,8 +191,8 @@ export function SellForm() {
       `Condition: ${conditionLabel}`,
       `Included: ${accessoryLabels.length ? accessoryLabels.join(", ") : "None listed"}`,
       description.trim() ? `Notes: ${description.trim()}` : "",
-      `Photos uploaded: ${photos.length}`,
-      `Proof of ownership uploaded: ${receipt ? receipt.name : "No"}`,
+      `Photos selected, not uploaded: ${photos.length}`,
+      `Proof of ownership file selected: ${receipt ? receipt.name : "No"} (not uploaded)`,
       name.trim() ? `Name: ${name.trim()}` : "",
     ]
       .filter(Boolean)
@@ -208,7 +208,7 @@ export function SellForm() {
 
   async function acceptOffer() {
     openWhatsApp(
-      `Hello Novacycle! I would like to ACCEPT my instant offer.\n\n${buildDetails()}\n\nIndicative offer: ${formatKES(offer?.estimate ?? 0)} (range ${formatRange(offer?.min ?? 0, offer?.max ?? 0)}).\n\nPhotos and proof of ownership are uploaded on your website. Please let me know the next step for handover.`,
+      `Hello Novacycle! I would like to ACCEPT my instant offer.\n\n${buildDetails()}\n\nIndicative offer: ${formatKES(offer?.estimate ?? 0)} (range ${formatRange(offer?.min ?? 0, offer?.max ?? 0)}).\n\nPhotos and proof of ownership were not uploaded. I can send them in this chat. Please let me know the next step for handover.`,
     );
     void recordAction("IN_PROGRESS");
   }
@@ -506,10 +506,10 @@ export function SellForm() {
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-forest-200 bg-forest-50/50 px-4 py-8 text-center transition hover:border-forest-400 hover:bg-forest-50">
                   <UploadCloud className="h-7 w-7 text-forest-500" />
                   <span className="mt-3 text-sm font-semibold text-forest-800">
-                    Click to upload photos
+                    Add photos on this device
                   </span>
                   <span className="mt-1 text-xs text-forest-900/80">
-                    JPG, PNG or WEBP · up to 5 images
+                    JPG, PNG or WEBP · up to 5 images · not uploaded
                   </span>
                   <input
                     type="file"
@@ -548,10 +548,10 @@ export function SellForm() {
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-forest-200 bg-forest-50/50 px-4 py-8 text-center transition hover:border-forest-400 hover:bg-forest-50">
                   <FileCheck2 className="h-7 w-7 text-forest-500" />
                   <span className="mt-3 text-sm font-semibold text-forest-800">
-                    Click to upload receipt
+                    Add a receipt on this device
                   </span>
                   <span className="mt-1 text-xs text-forest-900/80">
-                    Image or PDF · purchase receipt or proof
+                    Image or PDF · the file stays in your browser
                   </span>
                   <input
                     type="file"
@@ -616,14 +616,14 @@ export function SellForm() {
               />
               <span className="text-sm leading-relaxed text-forest-900/75">
                 I confirm that I own this device and that the proof of ownership
-                I uploaded is genuine.
+                I selected is genuine.
               </span>
             </label>
             {errors.confirmed && <p className="field-error">{errors.confirmed}</p>}
 
             <p className="mt-4 flex items-center gap-2 text-xs text-forest-900/80">
               <ShieldCheck className="h-4 w-4 text-forest-500" />
-              Your uploads are used only to assess this enquiry.
+              Photos and receipts stay in your browser. We save the file name only.
             </p>
 
             <div className="mt-8 flex flex-wrap justify-between gap-3">

@@ -139,7 +139,7 @@ export function PartnerForm() {
       </Button>
       <p className="mt-4 flex items-center gap-2 text-xs text-forest-900/80">
         <WhatsAppIcon className="h-3.5 w-3.5 text-green-600" />
-        Opens WhatsApp so your message is delivered straight to our team.
+        We save this enquiry, then open WhatsApp so you can review it before sending.
       </p>
     </div>
   );

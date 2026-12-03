@@ -58,6 +58,8 @@ model User {
   passwordHash String
   googleId     String?      @unique
   hasPassword  Boolean      @default(true)
+  emailVerified Boolean     @default(false)
+  sessionVersion Int        @default(0)
   role         Role         @default(SUPER_ADMIN)
   active       Boolean      @default(true)
   createdAt    DateTime     @default(now())
@@ -92,6 +94,12 @@ model Submission {
   @@index([status])
   @@index([customerId])
   @@index([createdAt])
+}
+
+model RateBucket {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
 }
 
 model TeamMember {

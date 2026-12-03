@@ -14,33 +14,25 @@ function money(value: number | null | undefined) {
   return new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 0 }).format(value);
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ verify?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/sign-in?next=/account");
+  const { verify } = await searchParams;
 
   const user = await prisma.user.findUnique({
     where: { id: session.sub },
-    select: { id: true, name: true, email: true, phone: true, role: true, hasPassword: true },
+    select: { id: true, name: true, email: true, phone: true, role: true, hasPassword: true, emailVerified: true },
   });
 
-  const [owned, matchedByEmail] = await Promise.all([
-    prisma.submission.findMany({
-      where: { customerId: session.sub },
-      include: { devices: true },
-      orderBy: { createdAt: "desc" },
-    }),
-    user?.email
-      ? prisma.submission.findMany({
-          where: { email: user.email, customerId: null },
-          include: { devices: true },
-          orderBy: { createdAt: "desc" },
-        })
-      : Promise.resolve([]),
-  ]);
-
-  const submissions = [...owned, ...matchedByEmail].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  const submissions = await prisma.submission.findMany({
+    where: { customerId: session.sub },
+    include: { devices: true },
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
     <section className="bg-cream py-14 lg:py-20">
@@ -51,6 +43,18 @@ export default async function AccountPage() {
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-forest-900/75">
             {roleLabels[user?.role ?? session.role]}. Updates made by the Novacycle team on your requests show up here.
           </p>
+          {user && !user.emailVerified && (
+            <form action="/api/auth/verify-email/send" method="post" className="mt-6 rounded-3xl border border-lime-300 bg-white p-5 text-sm text-forest-900/80">
+              <p>
+                Confirm {user.email} before form submissions are attached to this account.
+                {verify === "sent" ? " Check your inbox for the link." : ""}
+                {verify === "limited" ? " Too many emails were requested. Wait and try again." : ""}
+              </p>
+              <button type="submit" className="mt-3 font-semibold text-forest-800 underline underline-offset-4">
+                Email me a confirmation link
+              </button>
+            </form>
+          )}
           <div className="mt-8">
             <ProfileForm
               name={user?.name ?? session.name}
