@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Boxes, ClipboardList, Inbox, Tags, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { buildDashboard } from "@/lib/dashboard";
+import { DashboardCharts } from "@/components/admin/DashboardCharts";
 import {
   formatDate,
   statusTone,
@@ -35,6 +37,16 @@ export default async function AdminOverviewPage() {
     prisma.submission.groupBy({ by: ["type"], _count: { _all: true } }),
   ]);
 
+  const [submissionRows, deviceRows] = await Promise.all([
+    prisma.submission.findMany({
+      select: { createdAt: true, type: true, status: true, completedAt: true },
+    }),
+    prisma.device.findMany({
+      select: { createdAt: true, offerAmount: true },
+    }),
+  ]);
+  const charts = buildDashboard(submissionRows, deviceRows);
+
   const counts = new Map(byType.map((row) => [row.type, row._count._all]));
 
   return (
@@ -48,6 +60,8 @@ export default async function AdminOverviewPage() {
           Live data from the public site: contact, pickups, donations, partnerships and buyback offers.
         </p>
       </div>
+
+      <DashboardCharts data={charts} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard label="New submissions" value={newSubmissions} hint="Need first response" icon={Inbox} href="/admin/submissions?status=NEW" />
