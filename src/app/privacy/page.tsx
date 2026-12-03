@@ -25,7 +25,7 @@ const sections = [
   },
   {
     title: "Photos and proof of ownership",
-    body: "Device photos and proof-of-ownership files selected in the sell form stay in your browser. The server stores the file name only, not the image or document. Team profile photos uploaded by an administrator are stored so they can appear on the About page. Do not send identity documents through the website form.",
+    body: "Device photos and proof-of-ownership files you attach to a sell offer are stored privately so our team can open them while reviewing the offer. They are not shown on the public site. Team profile photos uploaded by an administrator are stored so they can appear on the About page. Do not send identity documents through the website form.",
   },
   {
     title: "Accounts, cookies and retention",
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
               </p>
               <p className="flex items-start gap-3 text-forest-900/75">
                 <UploadCloud className="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />
-                Sell-form photos stay in your browser. Only the file name is saved.
+                Sell-form photos and receipts are stored privately for our team.
               </p>
             </div>
           </div>

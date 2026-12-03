@@ -33,6 +33,7 @@ import { BrandModelFields } from "@/components/devices/BrandModelFields";
 import { requestOffer } from "@/lib/offers-client";
 import { cn, formatKES, formatRange, generateReference } from "@/lib/utils";
 import { saveSubmission, updateSubmissionStatus, type SaveSubmissionPayload } from "@/lib/submissions-client";
+import { uploadSellFiles } from "@/lib/upload-device-files";
 import { openWhatsApp } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -64,6 +65,8 @@ export function SellForm() {
   const [submissionId, setSubmissionId] = useState<string | null>(null);
   const [submissionToken, setSubmissionToken] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [saveError, setSaveError] = useState("");
+  const [fileState, setFileState] = useState<"idle" | "uploading">("idle");
   const [demoSaved, setDemoSaved] = useState(false);
   const [actionState, setActionState] = useState<"idle" | "saving">("idle");
 
@@ -124,7 +127,11 @@ export function SellForm() {
   async function nextStep() {
     if (step === 1 && validateStepOne()) {
       setStep(2);
-    } else if (step === 2 && validateStepTwo()) {
+    } else if (step === 2 && validateStepTwo() && receipt) {
+      setFileState("uploading");
+      setErrors((prev) => ({ ...prev, files: "" }));
+      try {
+      const stored = await uploadSellFiles(photos, receipt);
       const result = await requestOffer({
         category: category as DeviceCategory,
         brand,
@@ -171,13 +178,24 @@ export function SellForm() {
           matchedPrice: result.matchedPriceLabel ?? null,
           reference: nextReference,
           photoNames: photos.map((file) => file.name),
-          receiptName: receipt?.name,
+          photoFiles: stored.photos,
+          receiptName: receipt.name,
+          receiptFile: stored.receipt,
         },
       });
+      setSaveError(saved.ok ? "" : saved.error || "");
       setSubmissionId(saved.id ?? null);
       setSubmissionToken(saved.token ?? null);
       setDemoSaved(Boolean(saved.demo));
       setSaveState(saved.ok ? "saved" : "failed");
+      } catch (error) {
+        setErrors((prev) => ({
+          ...prev,
+          files: error instanceof Error ? error.message : "Could not upload the files. Check your connection and try again.",
+        }));
+      } finally {
+        setFileState("idle");
+      }
     }
   }
 
@@ -190,8 +208,8 @@ export function SellForm() {
       `Condition: ${conditionLabel}`,
       `Included: ${accessoryLabels.length ? accessoryLabels.join(", ") : "None listed"}`,
       description.trim() ? `Notes: ${description.trim()}` : "",
-      `Photos selected, not uploaded: ${photos.length}`,
-      `Proof of ownership file selected: ${receipt ? receipt.name : "No"} (not uploaded)`,
+      `Photos uploaded with this offer: ${photos.length}`,
+      `Proof of ownership uploaded: ${receipt ? receipt.name : "No"}`,
       name.trim() ? `Name: ${name.trim()}` : "",
     ]
       .filter(Boolean)
@@ -207,7 +225,7 @@ export function SellForm() {
 
   async function acceptOffer() {
     openWhatsApp(
-      `Hello Novacycle! I would like to ACCEPT my instant offer.\n\n${buildDetails()}\n\nIndicative offer: ${formatKES(offer?.estimate ?? 0)} (range ${formatRange(offer?.min ?? 0, offer?.max ?? 0)}).\n\nPhotos and proof of ownership were not uploaded. I can send them in this chat. Please let me know the next step for handover.`,
+      `Hello Novacycle! I would like to ACCEPT my instant offer.\n\n${buildDetails()}\n\nIndicative offer: ${formatKES(offer?.estimate ?? 0)} (range ${formatRange(offer?.min ?? 0, offer?.max ?? 0)}).\n\nPhotos and proof of ownership were uploaded with this offer. Please let me know the next step for handover.`,
     );
     void recordAction("IN_PROGRESS");
   }
@@ -244,6 +262,8 @@ export function SellForm() {
     setSubmissionToken(null);
     setDemoSaved(false);
     setSaveState("idle");
+    setSaveError("");
+    setFileState("idle");
     setActionState("idle");
   }
 
@@ -500,7 +520,7 @@ export function SellForm() {
                     Add photos on this device
                   </span>
                   <span className="mt-1 text-xs text-forest-900/80">
-                    JPG, PNG or WEBP · up to 5 images · not uploaded
+                    JPG, PNG or WEBP · up to 5 images · 4 MB each
                   </span>
                   <input
                     type="file"
@@ -542,7 +562,7 @@ export function SellForm() {
                     Add a receipt on this device
                   </span>
                   <span className="mt-1 text-xs text-forest-900/80">
-                    Image or PDF · the file stays in your browser
+                    Image or PDF · up to 8 MB
                   </span>
                   <input
                     type="file"
@@ -614,15 +634,16 @@ export function SellForm() {
 
             <p className="mt-4 flex items-center gap-2 text-xs text-forest-900/80">
               <ShieldCheck className="h-4 w-4 text-forest-500" />
-              Photos and receipts stay in your browser. We save the file name only.
+              Photos and the receipt are stored privately so our team can review your offer.
             </p>
+            {errors.files && <p className="field-error">{errors.files}</p>}
 
             <div className="mt-8 flex flex-wrap justify-between gap-3">
               <Button variant="ghost" onClick={() => setStep(1)} icon={<ArrowLeft className="h-4 w-4" />} iconRight={false}>
                 Back
               </Button>
-              <Button size="lg" onClick={nextStep} icon={<ArrowRight className="h-4 w-4" />}>
-                Get my instant offer
+              <Button size="lg" onClick={nextStep} disabled={fileState === "uploading"} icon={<ArrowRight className="h-4 w-4" />}>
+                {fileState === "uploading" ? "Uploading files…" : "Get my instant offer"}
               </Button>
             </div>
           </div>
@@ -714,7 +735,7 @@ export function SellForm() {
             )}
             {saveState === "failed" && (
               <p className="mx-auto mt-3 flex max-w-lg items-center justify-center gap-2 text-xs text-red-600">
-                <Info className="h-3.5 w-3.5" /> We could not save a copy, but you can still continue on WhatsApp.
+                <Info className="h-3.5 w-3.5" /> {saveError || "We could not save a copy, but you can still continue on WhatsApp."}
               </p>
             )}
             {actionState === "saving" && (

@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 export const metadata: Metadata = {
   title: "Sell Your Electronics — Instant Offer",
   description:
-    "Describe your device and get an instant offer from Novacycle. Photos stay in your browser. Accept, bargain on WhatsApp or cancel — you decide.",
+    "Describe your device and get an instant offer from Novacycle. Photos and a receipt are stored privately for our team. Accept, bargain on WhatsApp or cancel — you decide.",
 };
 
 const perks = [

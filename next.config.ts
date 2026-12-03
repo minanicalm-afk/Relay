@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       "img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com",
-      "connect-src 'self'",
+      "connect-src 'self' https://*.private.blob.vercel-storage.com",
       "frame-src https://maps.google.com https://www.google.com https://www.google.com/maps",
     ].join("; ");
 

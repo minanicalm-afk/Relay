@@ -18,12 +18,12 @@ export function SellTeaser() {
                 Get an instant offer for your <span className="text-forest-500">old device.</span>
               </>
             }
-            description="Describe the device and add photos on this page for your own reference. The offer is calculated from the details. Photos are not uploaded. Accept it, bargain with us on WhatsApp, or simply cancel."
+            description="Describe the device, add photos and a receipt, and get an offer from those details. Our team can open the files with your offer. Accept it, bargain with us on WhatsApp, or simply cancel."
           />
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {[
-              { icon: Camera, title: "Add photos locally", text: "They stay in your browser so you can send them on WhatsApp." },
+              { icon: Camera, title: "Add photos", text: "We store them privately so the team can review the device." },
               { icon: ReceiptText, title: "Prove ownership", text: "A receipt keeps every sale safe and legitimate." },
               { icon: Sparkles, title: "Instant estimate", text: "Transparent pricing based on real factors." },
               { icon: Check, title: "You decide", text: "Accept, negotiate or walk away — no pressure." },

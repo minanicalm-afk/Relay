@@ -15,6 +15,8 @@ import {
 } from "@/lib/pricing";
 import { isDemoMode, prisma } from "@/lib/prisma";
 import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
+import { type StoredDeviceFile } from "@/lib/device-file-paths";
+import { acceptDeviceFile, discardDeviceFiles, DeviceFileError } from "@/lib/device-files";
 import { calculateCatalogOffer } from "@/lib/server-pricing";
 
 const deviceSchema = z.object({
@@ -30,7 +32,22 @@ const deviceSchema = z.object({
   matchedPrice: z.string().max(200).nullable().optional(),
   reference: z.string().max(80).optional(),
   photoNames: z.array(z.string().max(200)).max(8).optional(),
+  photoFiles: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(200),
+        path: z.string().trim().min(1).max(300),
+      }),
+    )
+    .max(5)
+    .optional(),
   receiptName: z.string().max(200).optional(),
+  receiptFile: z
+    .object({
+      name: z.string().trim().min(1).max(200),
+      path: z.string().trim().min(1).max(300),
+    })
+    .optional(),
 });
 
 const submissionSchema = z.object({
@@ -102,7 +119,26 @@ export async function POST(request: Request) {
     }
   }
 
-  const submission = await prisma.submission.create({
+  const photoFiles: StoredDeviceFile[] = data.type === "SELL" ? (data.device?.photoFiles ?? []) : [];
+  const receiptFile = data.type === "SELL" ? data.device?.receiptFile : undefined;
+  const storedPaths = [...photoFiles.map((file) => file.path), ...(receiptFile ? [receiptFile.path] : [])];
+  if (storedPaths.length > 0) {
+    try {
+      for (const file of photoFiles) await acceptDeviceFile(file.path, "photo");
+      if (receiptFile) await acceptDeviceFile(receiptFile.path, "receipt");
+    } catch (error) {
+      await discardDeviceFiles(storedPaths);
+      if (error instanceof DeviceFileError) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+      console.error("Device file check failed", error instanceof Error ? error.message : "error");
+      return NextResponse.json({ error: "Could not store the files." }, { status: 500 });
+    }
+  }
+
+  let submission: { id: string; publicToken: string };
+  try {
+    submission = await prisma.submission.create({
     data: {
       type: data.type,
       name: data.name.trim(),
@@ -131,13 +167,20 @@ export async function POST(request: Request) {
               photoNames: data.device.photoNames
                 ? (data.device.photoNames as Prisma.InputJsonValue)
                 : undefined,
-              receiptName: data.device.receiptName?.trim() || null,
+              photoFiles: photoFiles.length ? (photoFiles as Prisma.InputJsonValue) : undefined,
+              receiptName: receiptFile?.name || data.device.receiptName?.trim() || null,
+              receiptPath: receiptFile?.path || null,
             },
           }
         : undefined,
     },
     select: { id: true, publicToken: true },
   });
+  } catch (error) {
+    await discardDeviceFiles(storedPaths);
+    console.error("Submission create failed", error instanceof Error ? error.message : "error");
+    return NextResponse.json({ error: "Could not save the submission." }, { status: 500 });
+  }
 
   try {
     await sendSubmissionEmails({

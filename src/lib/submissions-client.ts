@@ -14,7 +14,9 @@ export type DevicePayload = {
   matchedPrice?: string | null;
   reference?: string;
   photoNames?: string[];
+  photoFiles?: { name: string; path: string }[];
   receiptName?: string;
+  receiptFile?: { name: string; path: string };
 };
 
 export type SaveSubmissionPayload = {
@@ -28,7 +30,7 @@ export type SaveSubmissionPayload = {
   device?: DevicePayload;
 };
 
-export type SaveSubmissionResult = { ok: boolean; id?: string; token?: string; demo?: boolean };
+export type SaveSubmissionResult = { ok: boolean; id?: string; token?: string; demo?: boolean; error?: string };
 
 export async function saveSubmission(
   payload: SaveSubmissionPayload,
@@ -39,7 +41,10 @@ export async function saveSubmission(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (!response.ok) return { ok: false };
+    if (!response.ok) {
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      return { ok: false, error: data?.error };
+    }
     const data = (await response.json()) as { id?: string; token?: string; demo?: boolean };
     return { ok: true, id: data.id, token: data.token, demo: data.demo };
   } catch {

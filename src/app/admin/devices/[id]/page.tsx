@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileCheck2, Images } from "lucide-react";
@@ -7,6 +8,7 @@ import { can } from "@/lib/rbac";
 import { asStringArray, deviceStatusLabels, formatAmount, formatDate, statusTone } from "@/lib/admin";
 import type { DeviceStatusValue } from "@/lib/options";
 import { DeviceUpdateForm } from "@/components/admin/DeviceUpdateForm";
+import { deviceFileHref, deviceUploadKind, storedDeviceFiles } from "@/lib/device-file-paths";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,9 @@ export default async function DeviceDetailPage({ params }: Props) {
 
   const accessories = asStringArray(device.accessories);
   const photoNames = asStringArray(device.photoNames);
+  const photos = storedDeviceFiles(device.photoFiles);
+  const receiptPath = device.receiptPath && deviceUploadKind(device.receiptPath) === "receipt" ? device.receiptPath : null;
+  const receiptIsPdf = receiptPath?.toLowerCase().endsWith(".pdf") ?? false;
 
   return (
     <div className="space-y-7">
@@ -72,26 +77,75 @@ export default async function DeviceDetailPage({ params }: Props) {
           <section className="rounded-3xl border border-forest-100 bg-white p-5 sm:p-6">
             <h2 className="text-base font-semibold text-forest-950">Uploads</h2>
             <p className="mt-2 text-xs text-forest-900/70">
-              File names from the public form are recorded here. Binary upload storage is not yet connected.
+              Photos and the receipt open in a new tab. Only signed-in staff can view them.
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-forest-100 p-4">
                 <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-forest-600">
                   <Images className="h-3.5 w-3.5" /> Photos
                 </p>
-                {photoNames.length ? (
-                  <ul className="mt-3 space-y-1 text-sm text-forest-900">
-                    {photoNames.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+                {photos.length ? (
+                  <ul className="mt-3 grid grid-cols-2 gap-3">
+                    {photos.map((photo) => (
+                      <li key={photo.path}>
+                        <a
+                          href={deviceFileHref(photo.path)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block overflow-hidden rounded-2xl border border-forest-100 bg-forest-50 transition hover:border-forest-300"
+                        >
+                          <img src={deviceFileHref(photo.path)} alt={photo.name} className="aspect-square w-full object-cover" />
+                          <span className="block truncate px-3 py-2 text-xs font-semibold text-forest-900">{photo.name}</span>
+                        </a>
+                      </li>
+                    ))}
                   </ul>
+                ) : photoNames.length ? (
+                  <div className="mt-3">
+                    <ul className="space-y-1 text-sm text-forest-900">
+                      {photoNames.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+                    </ul>
+                    <p className="mt-2 text-xs text-forest-900/70">Only the file name was recorded for this device.</p>
+                  </div>
                 ) : (
-                  <p className="mt-3 text-sm text-forest-900/70">No photo names recorded.</p>
+                  <p className="mt-3 text-sm text-forest-900/70">No photos stored.</p>
                 )}
               </div>
               <div className="rounded-2xl border border-forest-100 p-4">
                 <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-forest-600">
                   <FileCheck2 className="h-3.5 w-3.5" /> Proof of ownership
                 </p>
-                <p className="mt-3 text-sm text-forest-900">{device.receiptName ?? "No receipt name recorded."}</p>
+                {receiptPath ? (
+                  <a
+                    href={deviceFileHref(receiptPath)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 block overflow-hidden rounded-2xl border border-forest-100 bg-forest-50 transition hover:border-forest-300"
+                  >
+                    {receiptIsPdf ? (
+                      <span className="flex items-center gap-3 px-3 py-4 text-sm font-semibold text-forest-900">
+                        <FileCheck2 className="h-5 w-5 text-forest-700" />
+                        Open receipt
+                      </span>
+                    ) : (
+                      <img
+                        src={deviceFileHref(receiptPath)}
+                        alt={device.receiptName ?? "Receipt"}
+                        className="aspect-[4/3] w-full object-cover"
+                      />
+                    )}
+                    <span className="block truncate border-t border-forest-100 px-3 py-2 text-xs font-semibold text-forest-900">
+                      {device.receiptName ?? "Open receipt"}
+                    </span>
+                  </a>
+                ) : (
+                  <div className="mt-3">
+                    <p className="text-sm text-forest-900">{device.receiptName ?? "No receipt stored."}</p>
+                    {device.receiptName && (
+                      <p className="mt-2 text-xs text-forest-900/70">Only the file name was recorded for this device.</p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </section>

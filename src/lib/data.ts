@@ -158,7 +158,7 @@ export const services: Service[] = [
     shortTitle: "Buyback",
     tagline: "Get an instant offer for the tech you no longer use.",
     description:
-      "Tell us about your device and get an immediate indicative offer. Photos stay on your device until you choose to send them on WhatsApp. Accept the offer, arrange a handover, or bargain — you are always in control.",
+      "Tell us about your device and get an immediate indicative offer. Photos and a receipt are stored privately so our team can review them. Accept the offer, arrange a handover, or bargain — you are always in control.",
     icon: "BadgeDollarSign",
     image:
       "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=80",

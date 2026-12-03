@@ -150,7 +150,9 @@ model Device {
   matchedPrice  String?
   reference     String?
   photoNames    Json?
+  photoFiles    Json?
   receiptName   String?
+  receiptPath   String?
   status        DeviceStatus @default(RECEIVED)
   outcomeNote   String?
   createdAt     DateTime     @default(now())
